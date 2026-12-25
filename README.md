@@ -251,3 +251,43 @@ This project is not affiliated with, endorsed by, or sponsored by any of the dat
 | **Controller** | HTTP endpoint handler |
 | **Persistence** | Database/storage concerns |
 | **Projection** | Optimized read model for specific queries |
+
+
+## Circuit Breaker
+
+Protect downstream services with Resilience4j.
+
+### Example
+```java
+@CircuitBreaker(name = "payment", fallbackMethod = "paymentFallback")
+public PaymentResult processPayment(Order order) {
+    return paymentClient.charge(order);
+}
+
+public PaymentResult paymentFallback(Order order, Exception e) {
+    log.warn("Payment down, queueing for retry: {}", e.getMessage());
+    paymentRetryQueue.enqueue(order);
+    return PaymentResult.pending();
+}
+```
+
+### Configuration
+```yaml
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 20
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 5
+    instances:
+      payment:
+        base-config: default
+      search:
+        sliding-window-size: 50
+        failure-rate-threshold: 30
+```
+
+### States
+Closed → Open (50% failure) → Half-Open → Closed (success) or Open (failure)
