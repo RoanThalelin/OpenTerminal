@@ -291,3 +291,28 @@ resilience4j:
 
 ### States
 Closed → Open (50% failure) → Half-Open → Closed (success) or Open (failure)
+
+
+## Changelog
+
+All notable changes to this project will be documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+### [Unreleased]
+- Nothing yet
+
+### [1.2.0] - 2026-01-15
+#### Added
+- New `/api/v2/batch` endpoint
+- Dark mode support in admin UI
+- Prometheus metrics endpoint at `/actuator/prometheus`
+
+#### Fixed
+- Null pointer when item list is empty
+- CORS headers missing on preflight requests
+
+#### Changed
+- Default log level changed from DEBUG to INFO
+
+### [1.1.0] - 2025-12-01
+...
